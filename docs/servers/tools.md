@@ -150,6 +150,16 @@ server.registerTool(
 
 A tool that takes no arguments omits `inputSchema`. Annotations never change how the SDK runs the tool — clients use them to decide what to put in front of the end user: a host can auto-approve a read-only tool and require confirmation before a destructive one.
 
+## Tell clients when tools change
+
+Registering, enabling, disabling, or removing a tool already sends `notifications/tools/list_changed`. Send it yourself when the set changes for a reason the SDK cannot see.
+
+```ts source="../../examples/guides/servers/tools.examples.ts#sendToolListChanged"
+server.sendToolListChanged();
+```
+
+The notification tells connected clients to call `tools/list` again. Registration handles, the `listChanged` capability, and multi-process delivery are covered in [Notifications](./notifications.md).
+
 ## Recap
 
 - `registerTool(name, config, handler)` registers a tool; `inputSchema` is a Zod object schema.
@@ -157,3 +167,4 @@ A tool that takes no arguments omits `inputSchema`. Annotations never change how
 - Arguments that fail the schema come back as an `isError: true` tool result; the handler never runs.
 - `outputSchema` plus `structuredContent` add machine-readable results, validated before they leave the server.
 - `title` and `annotations` describe the tool to clients and never change execution.
+- Registration changes emit `notifications/tools/list_changed` automatically.

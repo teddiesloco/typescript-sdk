@@ -152,6 +152,11 @@ try {
 }
 //#endregion getPrompt_invalid
 
+// "Tell clients when prompts change" — explicit list_changed.
+//#region sendPromptListChanged
+server.sendPromptListChanged();
+//#endregion sendPromptListChanged
+
 // "Embed a resource in a message" — the embedded-resource message the page quotes.
 const review = await client.getPrompt({
     name: 'review-against-style',

@@ -195,6 +195,16 @@ server.registerPrompt(
 
 The client sends `completion/complete` with the characters typed so far; the SDK runs your function and returns the matching values. [Completion](./completion.md) covers the request flow and context-aware suggestions.
 
+## Tell clients when prompts change
+
+Registering, enabling, disabling, or removing a prompt already sends `notifications/prompts/list_changed`. Send it yourself when the set changes for a reason the SDK cannot see.
+
+```ts source="../../examples/guides/servers/prompts.examples.ts#sendPromptListChanged"
+server.sendPromptListChanged();
+```
+
+The notification tells connected clients to call `prompts/list` again. Registration handles, the `listChanged` capability, and multi-process delivery are covered in [Notifications](./notifications.md).
+
 ## Recap
 
 - `registerPrompt(name, config, callback)` registers a prompt; clients discover it through `prompts/list`.
@@ -203,3 +213,4 @@ The client sends `completion/complete` with the characters typed so far; the SDK
 - The callback returns `{ messages }`; each message names a `role` and one `content` block.
 - A message can embed a registered resource's contents with `type: 'resource'`.
 - `completable()` adds per-argument autocompletion.
+- Registration changes emit `notifications/prompts/list_changed` automatically.

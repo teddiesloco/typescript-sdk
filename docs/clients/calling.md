@@ -176,3 +176,4 @@ The updates stream in while the call is still pending; the return type does not 
 - `readResource({ uri })` and `getPrompt({ name, arguments })` follow the same list-then-fetch shape as tools.
 - `complete()` returns the server's suggestions for a prompt or resource-template argument.
 - `onprogress` in the request options streams progress updates without changing the call's return type.
+- Servers can notify the client when tools, prompts, or resources change at runtime — see [Subscribe to changes](./subscriptions.md).

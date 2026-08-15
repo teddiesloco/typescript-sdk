@@ -105,6 +105,11 @@ console.log(rejected);
 const details = await client.callTool({ name: 'product-details', arguments: { name: 'Travel mug' } });
 console.log(details);
 
+// "Tell clients when tools change" — explicit list_changed.
+//#region sendToolListChanged
+server.sendToolListChanged();
+//#endregion sendToolListChanged
+
 // Proof for the page's ::: tip — `.describe()` lands in the JSON Schema that
 // `tools/list` advertises for the `query` argument. Throws (non-zero exit) if
 // the claim is false.
