@@ -146,4 +146,11 @@ describe('SEP-2106: registerTool with non-object outputSchema (type-level)', () 
         }));
         expectTypeOf<number[]>().toMatchTypeOf<z.infer<ReturnType<typeof z.array<z.ZodNumber>>>>();
     });
+
+    it('accepts tool callback returning structuredContent without explicit content', () => {
+        const server = new McpServer({ name: 's', version: '1' });
+        server.registerTool('structured-only', { outputSchema: z.object({ ok: z.boolean() }) }, async () => ({
+            structuredContent: { ok: true }
+        }));
+    });
 });

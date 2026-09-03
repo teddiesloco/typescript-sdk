@@ -218,9 +218,15 @@ export class McpServer {
 
             try {
                 const args = await this.validateToolInput(tool, request.params.arguments, request.params.name);
-                const result = await this.executeToolHandler(tool, args, ctx);
+                const rawResult = await this.executeToolHandler(tool, args, ctx);
+                if (isInputRequiredResult(rawResult)) return rawResult;
+
+                const result: CallToolResult = {
+                    ...rawResult,
+                    content: rawResult.content ?? []
+                };
+
                 await this.validateToolOutput(tool, result, request.params.name);
-                if (isInputRequiredResult(result)) return result;
                 // SEP-2106 result-side projection (the era-agnostic TextContent auto-append; the
                 // `{result:…}` wrap on the 2025 era) lives behind the wire codec's
                 // `projectCallToolResult`. The codec receives the SAME advertised JSON Schema
@@ -328,7 +334,7 @@ export class McpServer {
         tool: RegisteredTool,
         args: unknown,
         ctx: ServerContext
-    ): Promise<CallToolResult | InputRequiredResult> {
+    ): Promise<ToolCallbackResult | InputRequiredResult> {
         // Executor encapsulates handler invocation with proper types
         return tool.executor(args, ctx);
     }
@@ -1243,10 +1249,19 @@ export type BaseToolCallback<
     : (ctx: Ctx) => SendResultT | Promise<SendResultT>;
 
 /**
+ * Authoring return type for tool callbacks. Allows omitting `content` when
+ * `structuredContent` is provided, matching the runtime normalization that
+ * defaults missing content to `[]`.
+ */
+export type ToolCallbackResult =
+    | CallToolResult
+    | (Omit<CallToolResult, 'content'> & { content?: CallToolResult['content'] });
+
+/**
  * Callback for a tool handler registered with {@linkcode McpServer.registerTool}.
  */
 export type ToolCallback<Args extends StandardSchemaWithJSON | undefined = undefined> = BaseToolCallback<
-    CallToolResult | InputRequiredResult,
+    ToolCallbackResult | InputRequiredResult,
     ServerContext,
     Args
 >;
@@ -1259,7 +1274,7 @@ export type AnyToolHandler<Args extends StandardSchemaWithJSON | undefined = und
 /**
  * Internal executor type that encapsulates handler invocation with proper types.
  */
-type ToolExecutor = (args: unknown, ctx: ServerContext) => Promise<CallToolResult | InputRequiredResult>;
+type ToolExecutor = (args: unknown, ctx: ServerContext) => Promise<ToolCallbackResult | InputRequiredResult>;
 
 export type RegisteredTool = {
     title?: string;
