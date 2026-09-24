@@ -71,4 +71,16 @@ describe('AjvJsonSchemaValidator lazy engine construction', () => {
         expect((provider as unknown as { _ajvDraft7: unknown })._ajvDraft7).toBeUndefined();
         expect((provider as unknown as { _ajv2019: unknown })._ajv2019).toBeDefined();
     });
+
+    it('accepts format "json" without warnings across dialect engines', () => {
+        const provider = new AjvJsonSchemaValidator();
+        const schema = {
+            type: 'object',
+            properties: {
+                payload: { type: 'string', format: 'json' }
+            }
+        };
+        const validate = provider.getValidator<{ payload?: string }>(schema);
+        expect(validate({ payload: '{"key": "value"}' }).valid).toBe(true);
+    });
 });

@@ -35,6 +35,7 @@ function createDefaultAjvInstance(engineClass: typeof Ajv2020 | typeof Ajv2019 |
         allErrors: true
     });
     addFormats(ajv);
+    ajv.addFormat('json', true);
     return ajv;
 }
 
